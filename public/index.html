@@ -618,7 +618,7 @@ document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 
   // Slow ambient auto-rotation
   (function auto() {
-    if (autoActive && !isDragging) { currentRot += 0.03; setRot(currentRot); }
+    if (autoActive && !isDragging) { currentRot += 0.15; setRot(currentRot); }
     requestAnimationFrame(auto);
   })();
 
@@ -664,7 +664,7 @@ document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
     e.preventDefault();
   }
 
-  function onEnd() { isDragging = false; dialEl.classList.remove('spinning'); }
+  function onEnd() { isDragging = false; autoActive = true; dialEl.classList.remove('spinning'); }
 
   dialEl.addEventListener('mousedown', onStart);
   dialEl.addEventListener('touchstart', onStart, { passive: false });
