@@ -192,10 +192,167 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--border); pa
   .pillar { padding: 24px 20px; }
   footer { padding: 20px; flex-direction: column; align-items: flex-start; }
 }
+
+/* ── Lock Screen ── */
+#lock {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--dark);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+#lock.opening { opacity: 0; transform: scale(1.04); pointer-events: none; }
+#main { transition: opacity 0.8s ease 0.5s; }
+#main.hidden { opacity: 0; pointer-events: none; }
+
+.lk-wordmark {
+  display: flex; align-items: flex-end; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(64px, 15vw, 130px);
+  line-height: 1; color: var(--text); letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.lk-keyhole { display: block; height: 0.85em; }
+.lk-keyhole svg { height: 100%; width: auto; display: block; }
+
+.lk-slogan {
+  font-size: clamp(8px, 1.1vw, 11px); letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--gold); font-weight: 500; margin-bottom: 36px;
+}
+
+.lk-slots {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 28px; font-family: 'Bebas Neue', sans-serif;
+}
+.lk-slot {
+  width: 60px; height: 60px;
+  border: 2px solid rgba(201,168,76,0.25); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; letter-spacing: 0.04em; color: rgba(240,237,230,0.25);
+  transition: all 0.3s ease; position: relative; overflow: hidden;
+}
+.lk-slot.active {
+  border-color: rgba(201,168,76,0.7);
+  box-shadow: 0 0 16px rgba(201,168,76,0.15);
+  color: var(--gold);
+}
+.lk-slot.filled {
+  border-color: var(--gold); background: rgba(201,168,76,0.08);
+  color: var(--gold);
+}
+.lk-slot-sep { color: rgba(201,168,76,0.3); font-size: 22px; line-height: 1; }
+
+.lk-hint {
+  font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(240,237,230,0.2); margin-bottom: 24px;
+}
+
+.lk-dial-wrap { position: relative; display: inline-block; margin-bottom: 16px; }
+.lk-dial-indicator {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-top: 13px solid var(--gold);
+  z-index: 2; filter: drop-shadow(0 0 6px rgba(201,168,76,0.7));
+}
+.lk-dial {
+  width: 220px; height: 220px; border-radius: 50%;
+  cursor: grab; position: relative; touch-action: none;
+  box-shadow: 0 0 0 3px #1A1A1A, 0 0 0 6px #111, 0 24px 60px rgba(0,0,0,0.9);
+}
+.lk-dial:active { cursor: grabbing; }
+.lk-dial.spinning { filter: drop-shadow(0 0 24px rgba(201,168,76,0.18)); }
+
+/* Center confirm button */
+.lk-center-btn {
+  position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 58px; height: 58px; border-radius: 50%;
+  background: #111; border: 2px solid rgba(201,168,76,0.3);
+  color: var(--gold); font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px; letter-spacing: 0.05em;
+  cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  z-index: 10; line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.lk-center-btn .lk-cur-num { font-size: 20px; }
+.lk-center-btn .lk-enter-lbl { font-size: 7.5px; letter-spacing: 0.2em; color: rgba(201,168,76,0.45); margin-top: 1px; font-family: 'Inter', sans-serif; font-weight: 600; text-transform: uppercase; }
+.lk-center-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.06); box-shadow: 0 0 20px rgba(201,168,76,0.2); }
+.lk-center-btn.pulse { animation: lkPulse 0.7s ease; }
+@keyframes lkPulse { 0%{transform:translate(-50%,-50%) scale(1)} 40%{transform:translate(-50%,-50%) scale(0.88)} 100%{transform:translate(-50%,-50%) scale(1)} }
+.lk-center-btn.shake { animation: lkShake 0.45s ease; }
+@keyframes lkShake { 0%{transform:translate(-50%,-50%)} 20%{transform:translate(calc(-50% + 8px),-50%)} 40%{transform:translate(calc(-50% - 8px),-50%)} 60%{transform:translate(calc(-50% + 5px),-50%)} 80%{transform:translate(calc(-50% - 3px),-50%)} 100%{transform:translate(-50%,-50%)} }
+
+.lk-status {
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); min-height: 16px; text-align: center;
+  transition: color 0.3s;
+}
+.lk-status.error { color: #C0392B; }
+.lk-status.success { color: var(--gold); }
 </style>
 </head>
 <body>
 <canvas id="particles"></canvas>
+
+<!-- ── Combination Lock Screen ── -->
+<div id="lock">
+  <div class="lk-wordmark">
+    <span class="wm-letter">V</span>
+    <span class="lk-keyhole">
+      <svg viewBox="0 0 58 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="29" cy="26" r="22" stroke="#C9A84C" stroke-width="2.8"/>
+        <circle cx="29" cy="26" r="8" fill="#C9A84C"/>
+        <path d="M20 46 L17 84 L41 84 L38 46 Z" fill="#C9A84C"/>
+        <line x1="14" y1="87" x2="44" y2="87" stroke="#C9A84C" stroke-width="2.2"/>
+      </svg>
+    </span>
+    <span class="wm-letter">ULT</span>
+  </div>
+  <div class="lk-slogan">Fitness Ownership &amp; Performance Spaces</div>
+
+  <div class="lk-slots">
+    <div class="lk-slot active" id="lk-slot-0">--</div>
+    <div class="lk-slot-sep">·</div>
+    <div class="lk-slot" id="lk-slot-1">--</div>
+  </div>
+  <div class="lk-hint">MM &nbsp;·&nbsp; YY</div>
+
+  <div class="lk-dial-wrap">
+    <div class="lk-dial-indicator"></div>
+    <div class="lk-dial" id="lk-dial">
+      <svg id="lk-dial-svg" class="dial-face" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ldg" cx="42%" cy="38%" r="60%">
+            <stop offset="0%" stop-color="#282828"/>
+            <stop offset="55%" stop-color="#131313"/>
+            <stop offset="100%" stop-color="#090909"/>
+          </radialGradient>
+          <radialGradient id="lig" cx="40%" cy="36%" r="55%">
+            <stop offset="0%" stop-color="#1C1C1C"/>
+            <stop offset="100%" stop-color="#080808"/>
+          </radialGradient>
+        </defs>
+        <circle cx="120" cy="120" r="119" fill="url(#ldg)" stroke="#222" stroke-width="1"/>
+        <g id="lk-dial-marks"></g>
+        <circle cx="120" cy="120" r="76" fill="url(#lig)" stroke="#1E1E1E" stroke-width="1.5"/>
+        <text x="120" y="113" text-anchor="middle" fill="#282828" font-size="17" font-weight="800" letter-spacing="6" font-family="'Bebas Neue',sans-serif">VAULT</text>
+        <circle cx="120" cy="120" r="118" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+      </svg>
+      <button class="lk-center-btn" id="lk-center" onclick="lkConfirm()">
+        <span class="lk-cur-num" id="lk-cur-num">0</span>
+        <span class="lk-enter-lbl">Enter</span>
+      </button>
+    </div>
+  </div>
+  <div class="lk-status" id="lk-status">Spin the dial to the first number</div>
+</div>
+
+<!-- ── Main Content ── -->
+<div id="main" class="hidden">
 
 <nav id="nav">
   <a href="https://dalve.me" target="_blank" class="nav-logo">DAL<span class="gp">VE</span><span class="cl">♣</span></a>
@@ -316,6 +473,8 @@ footer { position: relative; z-index: 1; border-top: 1px solid var(--border); pa
   <div class="foot-logo">VAULT by DAL<span>VE</span> <span style="color:var(--gold);font-size:9px;vertical-align:super">♣</span></div>
   <div class="foot-right">Dubai, UAE &nbsp;·&nbsp; <a href="https://dalve.me" style="color:inherit;text-decoration:none">dalve.me</a></div>
 </footer>
+
+</div><!-- /#main -->
 
 <script>
 // ── 1. Particles ──────────────────────────────────────────────────────────
@@ -580,6 +739,166 @@ async function submitWaitlist(src) {
   const el = document.getElementById(id);
   if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') submitWaitlist(id.startsWith('cta') ? 'cta' : 'hero'); });
 });
+
+// ── 7. Combination Lock Screen ────────────────────────────────────────────
+(function() {
+  const COMBO = [9, 26];
+  let lkStep = 0, lkUnlocked = false;
+  let lkRot = 0, lkDragging = false, lkStartAngle = 0;
+  let lkAuto = true, lkAudioCtx = null;
+
+  const lkDial   = document.getElementById('lk-dial');
+  const lkSvg    = document.getElementById('lk-dial-svg');
+  const lkMarks  = document.getElementById('lk-dial-marks');
+  const lkStatus = document.getElementById('lk-status');
+  const lkCurNum = document.getElementById('lk-cur-num');
+  const lkCenter = document.getElementById('lk-center');
+
+  // Build tick marks
+  const CX = 120, CY = 120, N = 40;
+  let mHtml = '';
+  for (let i = 0; i < N; i++) {
+    const ang = (i * (360/N) - 90) * Math.PI / 180;
+    const major = i % 5 === 0;
+    const r1 = 111, r2 = major ? 99 : 105;
+    const x1 = CX + r1*Math.cos(ang), y1 = CY + r1*Math.sin(ang);
+    const x2 = CX + r2*Math.cos(ang), y2 = CY + r2*Math.sin(ang);
+    mHtml += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${major ? 'rgba(201,168,76,0.55)' : 'rgba(255,255,255,0.12)'}" stroke-width="${major ? 1.5 : 1}" stroke-linecap="round"/>`;
+    if (major) {
+      const nr = 88, nx = CX + nr*Math.cos(ang), ny = CY + nr*Math.sin(ang);
+      mHtml += `<text x="${nx.toFixed(1)}" y="${(ny+3.5).toFixed(1)}" text-anchor="middle" fill="rgba(201,168,76,0.4)" font-size="9.5" font-family="'Inter',sans-serif" font-weight="600">${i}</text>`;
+    }
+  }
+  lkMarks.innerHTML = mHtml;
+
+  function getLkAudio() {
+    if (!lkAudioCtx) lkAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return lkAudioCtx;
+  }
+  function lkTick(freq, vol, dur) {
+    try {
+      const ctx = getLkAudio();
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.connect(g); g.connect(ctx.destination);
+      osc.type = 'sine'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(vol, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.start(); osc.stop(ctx.currentTime + dur + 0.02);
+    } catch(e) {}
+  }
+
+  function getCurrentNum() {
+    return Math.round(((lkRot % 360) + 360) % 360 / 9) % 40;
+  }
+
+  function updateCenterBtn() {
+    const n = getCurrentNum();
+    lkCurNum.textContent = String(n).padStart(2, '0');
+    const target = COMBO[lkStep];
+    if (n === target) {
+      lkCenter.style.borderColor = 'var(--gold)';
+      lkCenter.style.boxShadow = '0 0 20px rgba(201,168,76,0.3)';
+    } else {
+      lkCenter.style.borderColor = 'rgba(201,168,76,0.3)';
+      lkCenter.style.boxShadow = '';
+    }
+  }
+
+  (function autoSpin() {
+    if (lkAuto && !lkDragging) { lkRot += 0.025; lkSvg.style.transform = `rotate(${lkRot}deg)`; updateCenterBtn(); }
+    requestAnimationFrame(autoSpin);
+  })();
+
+  function getLkAngle(e) {
+    const rect = lkDial.getBoundingClientRect();
+    const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+    const ex = e.touches ? e.touches[0].clientX : e.clientX;
+    const ey = e.touches ? e.touches[0].clientY : e.clientY;
+    return Math.atan2(ey - cy, ex - cx) * 180 / Math.PI;
+  }
+
+  let lkLastNotch = 0;
+  lkDial.addEventListener('mousedown', lkStart);
+  lkDial.addEventListener('touchstart', lkStart, { passive: false });
+  document.addEventListener('mousemove', lkMove);
+  document.addEventListener('touchmove', lkMove, { passive: false });
+  document.addEventListener('mouseup', lkEnd);
+  document.addEventListener('touchend', lkEnd);
+
+  function lkStart(e) {
+    if (lkUnlocked) return;
+    if (e.target === lkCenter || lkCenter.contains(e.target)) return;
+    lkDragging = true; lkAuto = false;
+    lkStartAngle = getLkAngle(e);
+    lkDial.classList.add('spinning');
+    e.preventDefault();
+  }
+  function lkMove(e) {
+    if (!lkDragging) return;
+    const a = getLkAngle(e);
+    let delta = a - lkStartAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    lkRot += delta; lkStartAngle = a;
+    lkSvg.style.transform = `rotate(${lkRot}deg)`;
+    const notch = Math.round(lkRot / 9);
+    if (notch !== lkLastNotch) { lkLastNotch = notch; lkTick(680, 0.055, 0.045); }
+    updateCenterBtn();
+    e.preventDefault();
+  }
+  function lkEnd() { lkDragging = false; lkDial.classList.remove('spinning'); }
+
+  window.lkConfirm = function() {
+    if (lkUnlocked) return;
+    const n = getCurrentNum();
+    const target = COMBO[lkStep];
+    if (n === target) {
+      lkTick(920, 0.12, 0.08);
+      const slot = document.getElementById(`lk-slot-${lkStep}`);
+      slot.textContent = String(n).padStart(2, '0');
+      slot.classList.remove('active');
+      slot.classList.add('filled');
+      lkStep++;
+      if (lkStep < COMBO.length) {
+        const next = document.getElementById(`lk-slot-${lkStep}`);
+        next.classList.add('active');
+        const msgs = ['Now spin to the final number'];
+        lkStatus.textContent = msgs[lkStep - 1];
+        lkStatus.className = 'lk-status success';
+        lkCenter.classList.add('pulse');
+        setTimeout(() => lkCenter.classList.remove('pulse'), 700);
+      } else {
+        lkStatus.textContent = '✦ Vault unlocked';
+        lkStatus.className = 'lk-status success';
+        setTimeout(unlockVault, 600);
+      }
+    } else {
+      lkTick(200, 0.1, 0.12);
+      lkStatus.textContent = `Wrong — need ${String(target).padStart(2,'0')}`;
+      lkStatus.className = 'lk-status error';
+      lkCenter.classList.add('shake');
+      setTimeout(() => {
+        lkCenter.classList.remove('shake');
+        if (lkStatus.classList.contains('error')) {
+          const msgs = ['Spin the dial to the first number', 'Now spin to the final number'];
+          lkStatus.textContent = msgs[lkStep];
+          lkStatus.className = 'lk-status';
+        }
+      }, 1400);
+    }
+  };
+
+  function unlockVault() {
+    lkUnlocked = true;
+    lkTick(1100, 0.15, 0.18);
+    setTimeout(() => lkTick(880, 0.1, 0.14), 180);
+    const lock = document.getElementById('lock');
+    const main = document.getElementById('main');
+    lock.classList.add('opening');
+    main.classList.remove('hidden');
+    setTimeout(() => { lock.style.display = 'none'; }, 1100);
+  }
+})();
 </script>
 </body>
 </html>
